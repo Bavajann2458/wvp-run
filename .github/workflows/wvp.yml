@@ -17,7 +17,7 @@ on:
     - cron: "0 */6 * * *"     # live scan restarts every 6 hours (each run lasts 5h45m)
 
 concurrency:
-  group: wvp-scanner
+  group: wvp-${{ inputs.mode || 'c' }}
   cancel-in-progress: false
 
 jobs:
