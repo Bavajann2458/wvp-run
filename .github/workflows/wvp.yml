@@ -1,0 +1,49 @@
+name: wvp
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "a = data check | b = backtest | c = live scan | d = replay"
+        default: "a"
+        required: true
+        type: choice
+        options: ["a", "b", "c", "d"]
+      settings:
+        description: "settings for backtest / replay, example: entry=edge,mid target=1:3,1:4 delta=65 coins=BTC,ETH"
+        required: false
+        default: ""
+  schedule:
+    - cron: "0 */6 * * *"     # live scan restarts every 6 hours (each run lasts 5h45m)
+
+concurrency:
+  group: wvp-scanner
+  cancel-in-progress: false
+
+jobs:
+  go:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - name: get code
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ secrets.WVP_CODE_REPO }}
+          token: ${{ secrets.WVP_PAT }}
+          path: code
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: install
+        run: pip install requests
+
+      - name: run
+        env:
+          APP_MODE: ${{ inputs.mode || 'c' }}
+          APP_SET: ${{ inputs.settings }}
+          APP_KEY_A: ${{ secrets.WVP_TG_TOKEN }}
+          APP_KEY_B: ${{ secrets.WVP_TG_CHAT }}
+          APP_RUNTIME_MIN: "345"
+        run: python code/wvp_scan.py
