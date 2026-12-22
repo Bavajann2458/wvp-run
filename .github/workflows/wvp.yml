@@ -46,4 +46,4 @@ jobs:
           APP_KEY_A: ${{ secrets.WVP_TG_TOKEN }}
           APP_KEY_B: ${{ secrets.WVP_TG_CHAT }}
           APP_RUNTIME_MIN: "345"
-        run: python code/wvp_scan.py
+        run: python code/wvp_sync.py
